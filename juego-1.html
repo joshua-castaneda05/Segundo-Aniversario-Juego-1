@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nuestro 2do Aniversario Emparejar</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // Lucide React icons as SVG components
+    const Heart = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+    );
+
+    const Calendar = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+    );
+
+    const Star = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    );
+
+    const Trophy = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+    );
+
+    const RotateCcw = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    );
+
+    const Sparkles = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+    );
+
+    const GripVertical = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+    );
+
+    const ArrowUp = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+    );
+
+    const ArrowDown = () => (
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+    );
+
+    function LoveTimelineGame() {
+      const [gameStarted, setGameStarted] = useState(false);
+      const [currentRound, setCurrentRound] = useState(0);
+      const [score, setScore] = useState(0);
+      const [showFeedback, setShowFeedback] = useState(false);
+      const [timelineOrder, setTimelineOrder] = useState([]);
+      const [draggedIndex, setDraggedIndex] = useState(null);
+      const [dragOverIndex, setDragOverIndex] = useState(null);
+      const [gameComplete, setGameComplete] = useState(false);
+      const [selectedIndex, setSelectedIndex] = useState(null);
+
+      // 🎯 CUSTOMIZE THESE WITH YOUR REAL MEMORIES! 🎯
+      const rounds = [
+        {
+          title: "Aventuras de Nuestro Primer Año",
+          events: [
+            { id: 1, text: "Nuestra Primera Cita"},
+            { id: 2, text: "El primer beso que me distes"},
+            { id: 3, text: "Cuando conocistes a mis padres"},
+            { id: 4, text: "Cuando me distes tu primer regalo" }
+          ]
+        },
+        {
+          title: "Aventuras de Nuestro Segundo Año",
+          events: [
+            { id: 1, text: "Cuando fuimos al zologico a ver las luces"},
+            { id: 2, text: "Cuando fuimos a NY a ver lo de mi internship"},
+            { id: 3, text: "Cuando fuimos a recoger flores"},
+            { id: 4, text: "Cuando fuimos al aquarium de NY"}
+          ]
+        },
+        {
+          title: "Mezcla de Momentos Especiales",
+          events: [
+            { id: 1, text: "Nuestro primer concierto juntos"},
+            { id: 2, text: "Nuestro primer picnic juntos"},
+            { id: 3, text: "Nuestra primer feria juntos"},
+            { id: 4, text: "Nuestra pimera vez juntos en otro estado"}
+          ]
+        }
+      ];
+
+      const startRound = () => {
+        const shuffled = [...rounds[currentRound].events].sort(() => Math.random() - 0.5);
+        setTimelineOrder(shuffled);
+        setGameStarted(true);
+        setSelectedIndex(null);
+      };
+
+      const moveItem = (index, direction) => {
+        if (direction === 'up' && index === 0) return;
+        if (direction === 'down' && index === timelineOrder.length - 1) return;
+        
+        const newOrder = [...timelineOrder];
+        const newIndex = direction === 'up' ? index - 1 : index + 1;
+        
+        [newOrder[index], newOrder[newIndex]] = [newOrder[newIndex], newOrder[index]];
+        setTimelineOrder(newOrder);
+        setSelectedIndex(newIndex);
+      };
+
+      const handleDragStart = (e, index) => {
+        setDraggedIndex(index);
+        e.dataTransfer.effectAllowed = 'move';
+        setTimeout(() => {
+          e.target.style.opacity = '0.5';
+        }, 0);
+      };
+
+      const handleDragEnd = (e) => {
+        e.target.style.opacity = '1';
+        setDraggedIndex(null);
+        setDragOverIndex(null);
+      };
+
+      const handleDragOver = (e, index) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        
+        if (draggedIndex !== null && draggedIndex !== index) {
+          setDragOverIndex(index);
+        }
+      };
+
+      const handleDragLeave = () => {
+        setDragOverIndex(null);
+      };
+
+      const handleDrop = (e, dropIndex) => {
+        e.preventDefault();
+        
+        if (draggedIndex === null || draggedIndex === dropIndex) return;
+        
+        const newOrder = [...timelineOrder];
+        const draggedItem = newOrder[draggedIndex];
+        
+        newOrder.splice(draggedIndex, 1);
+        newOrder.splice(dropIndex, 0, draggedItem);
+        
+        setTimelineOrder(newOrder);
+        setDraggedIndex(null);
+        setDragOverIndex(null);
+      };
+
+      const checkOrder = () => {
+        const correct = timelineOrder.every((item, index) => item.id === index + 1);
+        setShowFeedback(true);
+        
+        if (correct) {
+          setScore(score + 10);
+        }
+
+        setTimeout(() => {
+          if (currentRound < rounds.length - 1) {
+            setCurrentRound(currentRound + 1);
+            setGameStarted(false);
+            setShowFeedback(false);
+            setTimelineOrder([]);
+            setSelectedIndex(null);
+          } else {
+            setGameComplete(true);
+          }
+        }, 2500);
+      };
+
+      const resetGame = () => {
+        setGameStarted(false);
+        setCurrentRound(0);
+        setScore(0);
+        setShowFeedback(false);
+        setTimelineOrder([]);
+        setGameComplete(false);
+        setSelectedIndex(null);
+      };
+
+      if (gameComplete) {
+        return (
+          <div className="min-h-screen bg-gradient-to-br from-rose-100 via-pink-100 to-purple-100 flex items-center justify-center p-4">
+            <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-8 max-w-lg w-full text-center">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 text-yellow-500 mx-auto mb-4" style={{animation: 'bounce 1s infinite'}}>
+                <Trophy />
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-gray-800 mb-4">¡Viaje Completo! 🎉</h2>
+              <p className="text-6xl sm:text-7xl font-bold text-pink-500 mb-4">{score}</p>
+              <p className="text-base sm:text-lg text-gray-600 mb-2">Besos Ganados</p>
+              <div className="bg-gradient-to-r from-pink-50 to-purple-50 p-4 sm:p-6 rounded-2xl mb-6">
+                <p className="text-lg sm:text-xl text-gray-700 leading-relaxed">
+                  {score === 30 ? "Perfecto mi vida preciosa! ✨" :
+                   score >= 20 ? "¡Increíble! Nuestra línea de tiempo está escrita en tu corazón! ✨" :
+                   "Cada recuerdo es precioso, no importa el orden! ❤️"}
+                </p>
+              </div>
+              <button
+                onClick={resetGame}
+                className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-bold text-base sm:text-lg hover:shadow-xl transition-all flex items-center gap-2 mx-auto"
+              >
+                <div className="w-10 h-10 sm:w-10 sm:h-10"><RotateCcw /></div>
+                Relive Our Story
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-rose-100 via-pink-100 to-purple-100 p-3 sm:p-4 py-6 sm:py-8">
+          <div className="max-w-3xl mx-auto">
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-3 sm:mb-4 rounded-full bg-gradient-to-br from-pink-400 to-purple-400 flex items-center justify-center overflow-hidden border-4 border-white shadow-xl">
+                
+                <img src="photo.jpg" alt="Us" className="w-full h-full object-cover" />
+                
+                
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-bold text-gray-800 mb-2 flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+                
+                <span>Feliz Aniversario Mi Amorcito Hermosa!</span>
+              </h1>
+              <p className="text-pink-600 font-semibold text-base sm:text-xl">2 años • 25 de Noviembre, 2025</p>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-lg p-3 sm:p-4 mb-4 sm:mb-6 flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-500"><Star /></div>
+                <span className="font-bold text-gray-700 text-sm sm:text-base">Ronda {currentRound + 1}/{rounds.length}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-5 h-5 sm:w-6 sm:h-6 text-pink-500"><Sparkles /></div>
+                <span className="font-bold text-pink-600 text-lg sm:text-xl">Besos: {score}</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl shadow-2xl p-4 sm:p-8">
+              {!gameStarted ? (
+                <div className="text-center py-8 sm:py-12">
+                  <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-3 sm:mb-4">
+                    {rounds[currentRound].title}
+                  </h2>
+                  <p className="text-gray-600 text-base sm:text-lg mb-6 sm:mb-8 px-2">
+                    Coloca estos momentos en el orden en que ocurrieron! 📅
+                  </p>
+                  <button
+                    onClick={startRound}
+                    className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-full font-bold text-lg sm:text-xl hover:shadow-xl transition-all transform hover:scale-105"
+                  >
+                    Empieza Ronda {currentRound + 1}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6 text-center px-2">
+                    <span className="hidden sm:inline">Arrastra para ordenar desde el más temprano hasta el más reciente</span>
+                    <span className="sm:hidden">Presiona y usa las flechas para ordenar</span>
+                  </h3>
+                  
+                  <div className="space-y-3 mb-6 sm:mb-8">
+                    {timelineOrder.map((event, index) => (
+                      <div
+                        key={event.id}
+                        draggable={!showFeedback}
+                        onDragStart={(e) => handleDragStart(e, index)}
+                        onDragEnd={handleDragEnd}
+                        onDragOver={(e) => handleDragOver(e, index)}
+                        onDragLeave={handleDragLeave}
+                        onDrop={(e) => handleDrop(e, index)}
+                        onClick={() => !showFeedback && setSelectedIndex(selectedIndex === index ? null : index)}
+                        className={`p-4 sm:p-5 rounded-xl transition-all duration-200 ${
+                          showFeedback && event.id === index + 1
+                            ? 'bg-green-100 border-2 border-green-500 shadow-lg'
+                            : showFeedback && event.id !== index + 1
+                            ? 'bg-red-100 border-2 border-red-500'
+                            : selectedIndex === index
+                            ? 'bg-purple-100 border-2 border-purple-500 shadow-lg'
+                            : draggedIndex === index
+                            ? 'bg-purple-100 border-2 border-purple-400 scale-105 shadow-xl'
+                            : dragOverIndex === index
+                            ? 'bg-pink-100 border-2 border-pink-400 scale-102 shadow-lg'
+                            : 'bg-gradient-to-r from-pink-50 to-purple-50 hover:shadow-md border-2 border-transparent hover:border-pink-200'
+                        } ${!showFeedback ? 'cursor-pointer active:scale-98' : 'cursor-default'}`}
+                      >
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-base sm:text-lg transition-all flex-shrink-0 ${
+                            showFeedback && event.id === index + 1
+                              ? 'bg-green-500 text-white'
+                              : showFeedback && event.id !== index + 1
+                              ? 'bg-red-500 text-white'
+                              : 'bg-pink-500 text-white'
+                          }`}>
+                            {index + 1}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-bold text-gray-800 text-base sm:text-lg">{event.text}</p>
+                            <p className="text-gray-500 text-xs sm:text-sm mt-1">{event.month}</p>
+                          </div>
+                          {!showFeedback && (
+                            <div className="flex flex-col gap-1 sm:hidden">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  moveItem(index, 'up');
+                                }}
+                                disabled={index === 0}
+                                className={`p-1 rounded ${index === 0 ? 'text-gray-300' : 'text-pink-500 active:bg-pink-100'}`}
+                              >
+                                <div className="w-5 h-5"><ArrowUp /></div>
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  moveItem(index, 'down');
+                                }}
+                                disabled={index === timelineOrder.length - 1}
+                                className={`p-1 rounded ${index === timelineOrder.length - 1 ? 'text-gray-300' : 'text-pink-500 active:bg-pink-100'}`}
+                              >
+                                <div className="w-5 h-5"><ArrowDown /></div>
+                              </button>
+                            </div>
+                          )}
+                          {!showFeedback && (
+                            <div className="hidden sm:block w-6 h-6 text-gray-400 flex-shrink-0"><GripVertical /></div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {!showFeedback && (
+                    <button
+                      onClick={checkOrder}
+                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white py-3 sm:py-4 rounded-xl font-bold text-base sm:text-lg hover:shadow-lg transition-all transform active:scale-98"
+                    >
+                      Revisa Mi Línea de Tiempo
+                    </button>
+                  )}
+
+                  {showFeedback && (
+                    <div className={`text-center p-4 sm:p-6 rounded-xl transition-all ${
+                      timelineOrder.every((item, idx) => item.id === idx + 1)
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-red-100 text-red-800'
+                    }`}>
+                      <p className="font-bold text-xl sm:text-2xl mb-2">
+                        {timelineOrder.every((item, idx) => item.id === idx + 1)
+                          ? '✨ Perfecto mi vida preciosa!✨'
+                          : '💕 Uy! Cerquita mi princesa hermosa! 💕'}
+                      </p>
+                      <p className="text-base sm:text-lg">
+                        {timelineOrder.every((item, idx) => item.id === idx + 1)
+                          ? '+10 besos!'
+                          : 'Vamos mi Amorcito!'}
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<LoveTimelineGame />, document.getElementById('root'));
+  </script>
+</body>
+</html>
